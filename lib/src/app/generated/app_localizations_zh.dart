@@ -1972,6 +1972,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deviceSwitchMiAccountImport => '登录小米账号同步绑定的设备';
 
   @override
+  String get deviceSwitchZeppLifeImport => '从 Zepp Life 拉取手表凭证';
+
+  @override
+  String get zeppLifeImportTitle => 'Zepp Life 手表凭证';
+
+  @override
+  String get zeppLifeImportSignInRequired =>
+      '登录 Zepp Life 使用的华米账号，从已绑定设备中读取手表凭证';
+
+  @override
+  String get zeppLifeImportSignIn => '登录华米账号';
+
+  @override
+  String get zeppLifeImportNoDevices => '该账号下未找到带凭证的已绑定手表';
+
+  @override
   String get deviceSwitchWearableLogImport => '从小米运动健康日志导入设备';
 
   @override
@@ -8485,6 +8501,22 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get deviceSwitchMiAccountImport => '登入 Xiaomi 帳號並同步已繫結裝置';
+
+  @override
+  String get deviceSwitchZeppLifeImport => '從 Zepp Life 取得手錶憑證';
+
+  @override
+  String get zeppLifeImportTitle => 'Zepp Life 手錶憑證';
+
+  @override
+  String get zeppLifeImportSignInRequired =>
+      '登入 Zepp Life 使用的華米帳號，從已繫結裝置讀取手錶憑證';
+
+  @override
+  String get zeppLifeImportSignIn => '登入華米帳號';
+
+  @override
+  String get zeppLifeImportNoDevices => '此帳號下找不到帶憑證的已繫結手錶';
 
   @override
   String get deviceSwitchWearableLogImport => '從 Xiaomi Fitness 日誌匯入裝置';

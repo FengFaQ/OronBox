@@ -1,5 +1,6 @@
 import 'package:oronbox/src/app/widgets/dialog_helper.dart';
-import 'package:oronbox/src/features/devices/pages/switch/xiaomi_pairing_page.dart' show offerXiaomiRebind;
+import 'package:oronbox/src/features/devices/pages/switch/xiaomi_pairing_page.dart'
+    show offerXiaomiRebind;
 import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 import 'package:oronbox/src/features/devices/widgets/device_import_dialog.dart';
 import 'package:oronbox/src/features/devices/widgets/zepp_life_import_dialog.dart';
@@ -355,7 +356,8 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
                                 showMiAccountLoginDialog(context),
                             onWearableLogImport: () =>
                                 showWearableLogSyncDialog(context, ref),
-                            onZeppLifeImport: () => showZeppLifeDeviceImportDialog(context, ref),
+                            onZeppLifeImport: () =>
+                                showZeppLifeDeviceImportDialog(context, ref),
                             onQrScan: _supportsQrScanner ? _scanQrCode : null,
                           ),
                   ),
@@ -369,7 +371,8 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
                 onMiAccountLogin: () => showMiAccountLoginDialog(context),
                 onWearableLogImport: () =>
                     showWearableLogSyncDialog(context, ref),
-                onZeppLifeImport: () => showZeppLifeDeviceImportDialog(context, ref),
+                onZeppLifeImport: () =>
+                    showZeppLifeDeviceImportDialog(context, ref),
                 onQrScan: _supportsQrScanner ? _scanQrCode : null,
               ),
               SliverToBoxAdapter(
@@ -475,7 +478,8 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
                                 showMiAccountLoginDialog(context),
                             onWearableLogImport: () =>
                                 showWearableLogSyncDialog(context, ref),
-                            onZeppLifeImport: () => showZeppLifeDeviceImportDialog(context, ref),
+                            onZeppLifeImport: () =>
+                                showZeppLifeDeviceImportDialog(context, ref),
                           ),
                   ),
                 ),
@@ -494,7 +498,8 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
                               showMiAccountLoginDialog(context),
                           onWearableLogImport: () =>
                               showWearableLogSyncDialog(context, ref),
-                          onZeppLifeImport: () => showZeppLifeDeviceImportDialog(context, ref),
+                          onZeppLifeImport: () =>
+                              showZeppLifeDeviceImportDialog(context, ref),
                         ),
                         const SizedBox(
                           height: 96,
@@ -1519,7 +1524,8 @@ class _DeviceCardState extends ConsumerState<_DeviceCard> {
       widget.device.addr,
     );
     final isConnectingThisDevice = state.connecting && isConnectionTarget;
-    final isUnbound = !widget.saved &&
+    final isUnbound =
+        !widget.saved &&
         profile.kind == DeviceKind.xiaomi &&
         !isUnrecognized &&
         widget.xiaomiRegistered == false;
@@ -1628,9 +1634,8 @@ class _DeviceCardState extends ConsumerState<_DeviceCard> {
                       padding: const EdgeInsetsDirectional.only(start: 8),
                       child: Text(
                         l10n.pairingUnbound,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                        style: Theme.of(context).textTheme.labelSmall
+                            ?.copyWith(color: colorScheme.onSurfaceVariant),
                       ),
                     ),
                   if (isConnectingThisDevice)

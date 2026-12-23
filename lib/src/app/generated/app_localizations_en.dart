@@ -2062,6 +2062,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign in to Xiaomi account and sync bound devices';
 
   @override
+  String get deviceSwitchZeppLifeImport =>
+      'Get watch credentials from Zepp Life';
+
+  @override
+  String get zeppLifeImportTitle => 'Zepp Life watch credentials';
+
+  @override
+  String get zeppLifeImportSignInRequired =>
+      'Sign in with the Huami account used by Zepp Life to read watch credentials from its bound devices';
+
+  @override
+  String get zeppLifeImportSignIn => 'Sign in to Huami account';
+
+  @override
+  String get zeppLifeImportNoDevices =>
+      'No bound watch with a credential was found on this account';
+
+  @override
   String get deviceSwitchWearableLogImport =>
       'Import devices from Xiaomi Fitness logs';
 

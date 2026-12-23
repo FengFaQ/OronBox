@@ -27,8 +27,7 @@ class ZeppLifeDeviceService {
   static const _versionCode = '151689';
   static const _versionIv = '${_versionCode}_$_versionName';
   static const _buildStamp = '202509151347';
-  static const _userAgent =
-      'Zepp/9.12.5 (Pixel 4; Android 12; Density/2.75)';
+  static const _userAgent = 'Zepp/9.12.5 (Pixel 4; Android 12; Density/2.75)';
   static const _hosts = [
     'https://api-mifit.zepp.com',
     'https://api-mifit-cn.huami.com',
@@ -294,8 +293,7 @@ String? _normalizeZeppMac(Object? raw) {
   final hex = raw.trim().replaceAll(RegExp(r'[:\-]'), '').toUpperCase();
   if (!RegExp(r'^[0-9A-F]{12}$').hasMatch(hex)) return null;
   return [
-    for (var index = 0; index < 12; index += 2)
-      hex.substring(index, index + 2),
+    for (var index = 0; index < 12; index += 2) hex.substring(index, index + 2),
   ].join(':');
 }
 

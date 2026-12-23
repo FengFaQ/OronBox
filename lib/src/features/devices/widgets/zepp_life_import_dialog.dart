@@ -22,9 +22,8 @@ Future<void> showZeppLifeDeviceImportDialog(
   appScaffoldMessengerOf(context).showSnackBar(
     SnackBar(
       content: Text(
-        AppLocalizations.of(context)!.settingsWearableLogImportedDevice(
-          importedName,
-        ),
+        AppLocalizations.of(context)!
+            .settingsWearableLogImportedDevice(importedName),
       ),
     ),
   );
@@ -118,7 +117,8 @@ class _ZeppLifeDeviceImportDialogState
         });
         return;
       }
-      Navigator.of(context).pop(device.name.isEmpty ? device.model : device.name);
+      Navigator.of(context)
+          .pop(device.name.isEmpty ? device.model : device.name);
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -156,9 +156,7 @@ class _ZeppLifeDeviceImportDialogState
                   _error ?? l10n.zeppLifeImportSignInRequired,
                   style: _error == null
                       ? null
-                      : TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
+                      : TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               )
             : Column(
@@ -186,9 +184,7 @@ class _ZeppLifeDeviceImportDialogState
                         itemBuilder: (context, index) {
                           final device = devices[index];
                           return InkWell(
-                            onTap: _importing
-                                ? null
-                                : () => _import(device),
+                            onTap: _importing ? null : () => _import(device),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 10),
                               child: Column(
@@ -202,13 +198,12 @@ class _ZeppLifeDeviceImportDialogState
                                   const SizedBox(height: 2),
                                   Text(
                                     [
-                                      if (device.model.isNotEmpty)
-                                        device.model,
+                                      if (device.model.isNotEmpty) device.model,
                                       device.mac,
                                     ].join('\n'),
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodySmall,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall,
                                   ),
                                 ],
                               ),

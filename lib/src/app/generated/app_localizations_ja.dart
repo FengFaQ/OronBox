@@ -1983,6 +1983,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deviceSwitchMiAccountImport => 'Xiaomiアカウントから同期';
 
   @override
+  String get deviceSwitchZeppLifeImport => 'Zepp Life から時計の認証情報を取得';
+
+  @override
+  String get zeppLifeImportTitle => 'Zepp Life 時計の認証情報';
+
+  @override
+  String get zeppLifeImportSignInRequired =>
+      'Zepp Life で使用している Huami アカウントにサインインし、連携済みの時計から認証情報を読み取ります';
+
+  @override
+  String get zeppLifeImportSignIn => 'Huami アカウントにサインイン';
+
+  @override
+  String get zeppLifeImportNoDevices => 'このアカウントに認証情報付きの連携済み時計が見つかりません';
+
+  @override
   String get deviceSwitchWearableLogImport => 'Xiaomi Fitnessログから読み込む';
 
   @override

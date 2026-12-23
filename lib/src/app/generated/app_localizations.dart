@@ -3742,6 +3742,36 @@ abstract class AppLocalizations {
   /// **'Sign in to Xiaomi account and sync bound devices'**
   String get deviceSwitchMiAccountImport;
 
+  /// No description provided for @deviceSwitchZeppLifeImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Get watch credentials from Zepp Life'**
+  String get deviceSwitchZeppLifeImport;
+
+  /// No description provided for @zeppLifeImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Zepp Life watch credentials'**
+  String get zeppLifeImportTitle;
+
+  /// No description provided for @zeppLifeImportSignInRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with the Huami account used by Zepp Life to read watch credentials from its bound devices'**
+  String get zeppLifeImportSignInRequired;
+
+  /// No description provided for @zeppLifeImportSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Huami account'**
+  String get zeppLifeImportSignIn;
+
+  /// No description provided for @zeppLifeImportNoDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'No bound watch with a credential was found on this account'**
+  String get zeppLifeImportNoDevices;
+
   /// No description provided for @deviceSwitchWearableLogImport.
   ///
   /// In en, this message translates to:

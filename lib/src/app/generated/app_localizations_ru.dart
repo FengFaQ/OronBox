@@ -2075,6 +2075,23 @@ class AppLocalizationsRu extends AppLocalizations {
       'Импортировать устройства из аккаунта Xiaomi';
 
   @override
+  String get deviceSwitchZeppLifeImport => 'Получить ключи часов из Zepp Life';
+
+  @override
+  String get zeppLifeImportTitle => 'Ключи часов Zepp Life';
+
+  @override
+  String get zeppLifeImportSignInRequired =>
+      'Войдите в аккаунт Huami, используемый в Zepp Life, чтобы прочитать ключи привязанных часов';
+
+  @override
+  String get zeppLifeImportSignIn => 'Войти в аккаунт Huami';
+
+  @override
+  String get zeppLifeImportNoDevices =>
+      'В этом аккаунте нет привязанных часов с ключом';
+
+  @override
   String get deviceSwitchWearableLogImport =>
       'Импортировать устройства из журнала Xiaomi Fitness';
 

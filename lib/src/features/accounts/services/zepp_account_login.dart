@@ -151,7 +151,7 @@ Future<Map<String, Object?>> _requestAppToken(
     const MapEntry(
       'dn',
       'api-mifit.zepp.com,api-user.zepp.com,api-mifit.zepp.com,api-watch.zepp.com,'
-      'app-analytics.zepp.com,auth.zepp.com,api-analytics.zepp.com',
+          'app-analytics.zepp.com,auth.zepp.com,api-analytics.zepp.com',
     ),
     const MapEntry('third_name', 'huami'),
     const MapEntry('source', 'com.huami.watch.hmwatchmanager:9.12.5:151689'),
@@ -177,8 +177,7 @@ Future<Map<String, Object?>> _requestAppToken(
           'appname': 'com.huami.webapp',
           'origin': 'https://user.zepp.com',
           'referer': 'https://user.zepp.com/',
-          'user-agent':
-              'Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0',
+          'user-agent': 'Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0',
           'accept': 'application/json, text/plain, */*',
           'accept-language': 'en-US,en;q=0.5',
         },

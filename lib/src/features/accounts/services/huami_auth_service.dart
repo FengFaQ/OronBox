@@ -187,10 +187,8 @@ class HuamiAuthNotifier extends Notifier<HuamiAuthState> {
       throw StateError('huami account is not signed in');
     }
     try {
-      return await ZeppLifeDeviceService(dio: _dio).fetchBoundDevices(
-        appToken: token.appToken,
-        userId: token.userId,
-      );
+      return await ZeppLifeDeviceService(dio: _dio)
+          .fetchBoundDevices(appToken: token.appToken, userId: token.userId);
     } on ZeppLifeSessionRejected {
       await signOut();
       throw StateError('huami account is not signed in');
