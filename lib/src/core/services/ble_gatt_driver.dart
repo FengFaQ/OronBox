@@ -494,8 +494,7 @@ class BleGattDriver {
             connection = await withBleRediscoveryScan<BleConnection>(
               deviceId: effectiveDeviceId,
               scanStream: UniversalBle.scanStream,
-              startScan: () =>
-                  UniversalBle.startScan(scanFilter: ScanFilter()),
+              startScan: () => UniversalBle.startScan(scanFilter: ScanFilter()),
               stopScan: UniversalBle.stopScan,
               discoveryTimeout: const Duration(seconds: 8),
               attempt: () async {
