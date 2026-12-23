@@ -60,6 +60,8 @@ jobs:
           dart format \
             lib/src/app/utils/error_localization.dart \
             lib/src/command_bus/local_command_bus.dart \
+            lib/src/core/services/ble_gatt_driver.dart \
+            lib/src/core/services/ble_windows_rediscovery.dart \
             lib/src/features/accounts/application/host_accounts.dart \
             lib/src/features/accounts/services/huami_auth_service.dart \
             lib/src/features/accounts/services/zepp_account_login.dart \
@@ -70,6 +72,7 @@ jobs:
             lib/src/features/devices/widgets/zepp_life_import_dialog.dart \
             lib/src/features/settings/pages/settings_page.dart
           dart format \
+            test/core/services/ble_windows_rediscovery_test.dart \
             test/features/accounts/services/zepp_account_login_test.dart \
             test/features/accounts/services/zepp_life_device_service_test.dart
           git diff --binary > format.patch
@@ -89,6 +92,7 @@ jobs:
       - name: Test Zepp account services
         run: |
           flutter test --no-pub --reporter expanded \
+            test/core/services/ble_windows_rediscovery_test.dart \
             test/features/accounts/services/zepp_account_login_test.dart \
             test/features/accounts/services/zepp_life_device_service_test.dart \
             test/features/accounts/services/huami_auth_service_test.dart

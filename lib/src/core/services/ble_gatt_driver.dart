@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:universal_ble/universal_ble.dart';
 import 'package:oronbox/src/core/logging/logging_service.dart';
+import 'package:oronbox/src/core/services/ble_windows_rediscovery.dart';
 import 'package:oronbox/src/device/core/ble_requirement.dart';
 import 'package:oronbox/src/device/core/bluetooth_platform.dart';
 import 'package:oronbox/src/device/core/connect_type.dart';
@@ -399,7 +400,7 @@ class BleGattDriver {
         'occupied by another host or tool, or out of range',
         connectTimeout,
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
       final deviceNotFound = e.toString().contains('deviceNotFound');
       if (defaultTargetPlatform == TargetPlatform.linux && deviceNotFound) {
         _log.warning(
@@ -479,14 +480,72 @@ class BleGattDriver {
           rethrow;
         }
       } else {
-        _log.severe('[$effectiveDeviceId] UniversalBle.connect failed', e);
         await connection.dispose();
-        if (e is PlatformException) {
-          // Same contract as the SPP driver: native errors cross the daemon
-          // as strings, so give them one stable shape for the UI mapping.
-          throw StateError('BLE connect failed: ${e.code}: ${e.message}');
+        final windowsCacheMiss =
+            !kIsWeb &&
+            defaultTargetPlatform == TargetPlatform.windows &&
+            isBleDeviceLookupFailure(e);
+        if (windowsCacheMiss) {
+          _log.warning(
+            '[$effectiveDeviceId] Windows BLE address was not cached; '
+            'rescanning before the connection retry',
+          );
+          try {
+            connection = await withBleRediscoveryScan<BleConnection>(
+              deviceId: effectiveDeviceId,
+              scanStream: UniversalBle.scanStream,
+              startScan: () =>
+                  UniversalBle.startScan(scanFilter: ScanFilter()),
+              stopScan: UniversalBle.stopScan,
+              discoveryTimeout: const Duration(seconds: 8),
+              attempt: () async {
+                final rediscovered = BleConnection(
+                  deviceId: effectiveDeviceId,
+                  deviceName: deviceName,
+                );
+                await rediscovered.start();
+                try {
+                  await UniversalBle.connect(
+                    effectiveDeviceId,
+                    timeout: connectTimeout,
+                  ).timeout(connectTimeout);
+                  return rediscovered;
+                } catch (_) {
+                  await rediscovered.dispose();
+                  rethrow;
+                }
+              },
+            );
+            _log.info(
+              '[$effectiveDeviceId] Windows BLE connection established '
+              'after rediscovery',
+            );
+          } catch (retryError, retryStack) {
+            _log.severe(
+              '[$effectiveDeviceId] Windows BLE rediscovery failed',
+              retryError,
+              retryStack,
+            );
+            _log.severe(
+              '[$effectiveDeviceId] UniversalBle.connect failed',
+              e,
+              stackTrace,
+            );
+            Error.throwWithStackTrace(e, stackTrace);
+          }
+        } else {
+          _log.severe(
+            '[$effectiveDeviceId] UniversalBle.connect failed',
+            e,
+            stackTrace,
+          );
+          if (e is PlatformException) {
+            // Same contract as the SPP driver: native errors cross the daemon
+            // as strings, so give them one stable shape for the UI mapping.
+            throw StateError('BLE connect failed: ${e.code}: ${e.message}');
+          }
+          Error.throwWithStackTrace(e, stackTrace);
         }
-        rethrow;
       }
     }
     _log.info('[$effectiveDeviceId] UniversalBle.connect returned');
