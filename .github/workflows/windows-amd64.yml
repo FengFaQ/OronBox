@@ -86,6 +86,13 @@ jobs:
       - name: Analyze
         run: flutter analyze --fatal-warnings --no-fatal-infos
 
+      - name: Test Zepp account services
+        run: |
+          flutter test --no-pub --reporter expanded \
+            test/features/accounts/services/zepp_account_login_test.dart \
+            test/features/accounts/services/zepp_life_device_service_test.dart \
+            test/features/accounts/services/huami_auth_service_test.dart
+
       - name: Test
         run: flutter test --no-pub --reporter expanded
 
