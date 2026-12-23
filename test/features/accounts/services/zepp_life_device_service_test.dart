@@ -127,11 +127,15 @@ void main() {
         onRequest: (options, handler) {
           hosts.add(options.uri.host);
           if (options.uri.host == 'api-mifit.zepp.com') {
-            handler.resolve(
-              Response<Object?>(
+            handler.reject(
+              DioException(
                 requestOptions: options,
-                statusCode: 401,
-                data: '{"message":"invalid token"}',
+                type: DioExceptionType.badResponse,
+                response: Response<Object?>(
+                  requestOptions: options,
+                  statusCode: 401,
+                  data: '{"message":"invalid token"}',
+                ),
               ),
             );
             return;
@@ -161,11 +165,15 @@ void main() {
       InterceptorsWrapper(
         onRequest: (options, handler) {
           requestCount += 1;
-          handler.resolve(
-            Response<Object?>(
+          handler.reject(
+            DioException(
               requestOptions: options,
-              statusCode: 401,
-              data: '{"message":"invalid token"}',
+              type: DioExceptionType.badResponse,
+              response: Response<Object?>(
+                requestOptions: options,
+                statusCode: 401,
+                data: '{"message":"invalid token"}',
+              ),
             ),
           );
         },
