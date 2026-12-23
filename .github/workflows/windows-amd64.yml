@@ -1,0 +1,115 @@
+name: Windows amd64 build
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-amd64-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.50.1
+  ORONBOX_RETRY_ATTEMPTS: 3
+  ORONBOX_RETRY_DELAY_SECONDS: 10
+
+jobs:
+  unit-tests:
+    name: Analyze and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          source tool/build_common.sh
+          retry_cmd sudo apt-get update
+          retry_cmd sudo apt-get install -y pkg-config libgtk-3-dev libx11-dev libxi-dev
+          retry_cmd flutter pub get --enforce-lockfile
+          python3 tool/check_naming.py
+
+      - name: Analyze
+        run: flutter analyze --fatal-warnings --no-fatal-infos
+
+      - name: Test
+        run: flutter test --no-pub --reporter expanded
+
+  build-windows-amd64:
+    name: Build Windows amd64 package
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Cache Windows dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~\AppData\Local\Pub\Cache
+          key: oronbox-windows-amd64-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            oronbox-windows-amd64-${{ env.FLUTTER_VERSION }}-
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          for ($attempt = 1; $attempt -le [int]$env:ORONBOX_RETRY_ATTEMPTS; $attempt++) {
+            flutter pub get --enforce-lockfile
+            if ($LASTEXITCODE -eq 0) { exit 0 }
+            if ($attempt -lt [int]$env:ORONBOX_RETRY_ATTEMPTS) {
+              Write-Host "Attempt $attempt failed; retrying in $([int]$env:ORONBOX_RETRY_DELAY_SECONDS * $attempt)s"
+              Start-Sleep -Seconds ([int]$env:ORONBOX_RETRY_DELAY_SECONDS * $attempt)
+            }
+          }
+          exit 1
+
+      - name: Build Windows amd64 package
+        shell: pwsh
+        env:
+          # Fork verification builds are unsigned and do not carry upstream attestation.
+          OB_RELEASE_KEY: ${{ vars.ORONBOX_DEV_RELEASE_KEY || '0000000000000000000000000000000000000000000000000000000000000000' }}
+        run: |
+          for ($attempt = 1; $attempt -le [int]$env:ORONBOX_RETRY_ATTEMPTS; $attempt++) {
+            ./tool/build_windows.ps1 -Dev -SkipInstaller
+            if ($LASTEXITCODE -eq 0) { exit 0 }
+            if ($attempt -lt [int]$env:ORONBOX_RETRY_ATTEMPTS) {
+              Write-Host "Attempt $attempt failed; retrying in $([int]$env:ORONBOX_RETRY_DELAY_SECONDS * $attempt)s"
+              Start-Sleep -Seconds ([int]$env:ORONBOX_RETRY_DELAY_SECONDS * $attempt)
+            }
+          }
+          exit 1
+
+      - name: Upload Windows amd64 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: oronbox-windows-amd64
+          path: |
+            build/release/*windows-amd64.zip
+            build/release/*windows-amd64.symbols.zip
+          if-no-files-found: error
+          retention-days: 14
