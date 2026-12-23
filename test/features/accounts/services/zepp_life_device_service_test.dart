@@ -119,14 +119,55 @@ void main() {
     expect(request.uri.toString(), isNot(contains('app-token-demo')));
   });
 
-  test('fetchBoundDevices falls back to another regional host after 401', () async {
-    final hosts = <String>[];
-    final dio = Dio();
-    dio.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (options, handler) {
-          hosts.add(options.uri.host);
-          if (options.uri.host == 'api-mifit.zepp.com') {
+  test(
+    'fetchBoundDevices falls back to another regional host after 401',
+    () async {
+      final hosts = <String>[];
+      final dio = Dio();
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            hosts.add(options.uri.host);
+            if (options.uri.host == 'api-mifit.zepp.com') {
+              handler.reject(
+                DioException(
+                  requestOptions: options,
+                  type: DioExceptionType.badResponse,
+                  response: Response<Object?>(
+                    requestOptions: options,
+                    statusCode: 401,
+                    data: '{"message":"invalid token"}',
+                  ),
+                ),
+              );
+              return;
+            }
+            handler.resolve(
+              Response<Object?>(
+                requestOptions: options,
+                statusCode: 200,
+                data: jsonEncode(_sampleResponse),
+              ),
+            );
+          },
+        ),
+      );
+      final devices = await ZeppLifeDeviceService(dio: dio)
+          .fetchBoundDevices(appToken: 'app-token-demo', userId: '42');
+      expect(devices, hasLength(2));
+      expect(hosts, ['api-mifit.zepp.com', 'api-mifit-cn.huami.com']);
+    },
+  );
+
+  test(
+    'fetchBoundDevices reports rejected sessions after all hosts refuse',
+    () async {
+      var requestCount = 0;
+      final dio = Dio();
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            requestCount += 1;
             handler.reject(
               DioException(
                 requestOptions: options,
@@ -138,55 +179,17 @@ void main() {
                 ),
               ),
             );
-            return;
-          }
-          handler.resolve(
-            Response<Object?>(
-              requestOptions: options,
-              statusCode: 200,
-              data: jsonEncode(_sampleResponse),
-            ),
-          );
-        },
-      ),
-    );
-    final devices = await ZeppLifeDeviceService(dio: dio).fetchBoundDevices(
-      appToken: 'app-token-demo',
-      userId: '42',
-    );
-    expect(devices, hasLength(2));
-    expect(hosts, ['api-mifit.zepp.com', 'api-mifit-cn.huami.com']);
-  });
-
-  test('fetchBoundDevices reports rejected sessions after all hosts refuse', () async {
-    var requestCount = 0;
-    final dio = Dio();
-    dio.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (options, handler) {
-          requestCount += 1;
-          handler.reject(
-            DioException(
-              requestOptions: options,
-              type: DioExceptionType.badResponse,
-              response: Response<Object?>(
-                requestOptions: options,
-                statusCode: 401,
-                data: '{"message":"invalid token"}',
-              ),
-            ),
-          );
-        },
-      ),
-    );
-    await expectLater(
-      ZeppLifeDeviceService(
-        dio: dio,
-      ).fetchBoundDevices(appToken: 'expired', userId: '42'),
-      throwsA(isA<ZeppLifeSessionRejected>()),
-    );
-    expect(requestCount, 4);
-  });
+          },
+        ),
+      );
+      await expectLater(
+        ZeppLifeDeviceService(dio: dio)
+            .fetchBoundDevices(appToken: 'expired', userId: '42'),
+        throwsA(isA<ZeppLifeSessionRejected>()),
+      );
+      expect(requestCount, 4);
+    },
+  );
 
   test('fetchBoundDevices requires a signed-in account', () async {
     final service = ZeppLifeDeviceService(dio: Dio());
