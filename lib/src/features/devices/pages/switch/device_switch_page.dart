@@ -2,6 +2,7 @@ import 'package:oronbox/src/app/widgets/dialog_helper.dart';
 import 'package:oronbox/src/features/devices/pages/switch/xiaomi_pairing_page.dart' show offerXiaomiRebind;
 import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 import 'package:oronbox/src/features/devices/widgets/device_import_dialog.dart';
+import 'package:oronbox/src/features/devices/widgets/zepp_life_import_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
@@ -271,6 +272,7 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
           },
           onMiAccountLogin: () => showMiAccountLoginDialog(context),
           onWearableLogImport: () => showWearableLogSyncDialog(context, ref),
+          onZeppLifeImport: () => showZeppLifeDeviceImportDialog(context, ref),
           onQrScan: _supportsQrScanner ? _scanQrCode : null,
         );
         final scanList = _ScanDeviceList(
@@ -353,6 +355,7 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
                                 showMiAccountLoginDialog(context),
                             onWearableLogImport: () =>
                                 showWearableLogSyncDialog(context, ref),
+                            onZeppLifeImport: () => showZeppLifeDeviceImportDialog(context, ref),
                             onQrScan: _supportsQrScanner ? _scanQrCode : null,
                           ),
                   ),
@@ -366,6 +369,7 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
                 onMiAccountLogin: () => showMiAccountLoginDialog(context),
                 onWearableLogImport: () =>
                     showWearableLogSyncDialog(context, ref),
+                onZeppLifeImport: () => showZeppLifeDeviceImportDialog(context, ref),
                 onQrScan: _supportsQrScanner ? _scanQrCode : null,
               ),
               SliverToBoxAdapter(
@@ -419,6 +423,7 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
           },
           onMiAccountLogin: () => showMiAccountLoginDialog(context),
           onWearableLogImport: () => showWearableLogSyncDialog(context, ref),
+          onZeppLifeImport: () => showZeppLifeDeviceImportDialog(context, ref),
           onQrScan: null,
         );
 
@@ -470,6 +475,7 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
                                 showMiAccountLoginDialog(context),
                             onWearableLogImport: () =>
                                 showWearableLogSyncDialog(context, ref),
+                            onZeppLifeImport: () => showZeppLifeDeviceImportDialog(context, ref),
                           ),
                   ),
                 ),
@@ -488,6 +494,7 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
                               showMiAccountLoginDialog(context),
                           onWearableLogImport: () =>
                               showWearableLogSyncDialog(context, ref),
+                          onZeppLifeImport: () => showZeppLifeDeviceImportDialog(context, ref),
                         ),
                         const SizedBox(
                           height: 96,
@@ -684,11 +691,13 @@ class _DeviceImportActions extends StatelessWidget {
   const _DeviceImportActions({
     required this.onMiAccountLogin,
     required this.onWearableLogImport,
+    required this.onZeppLifeImport,
     this.onQrScan,
   });
 
   final VoidCallback onMiAccountLogin;
   final VoidCallback onWearableLogImport;
+  final VoidCallback onZeppLifeImport;
   final VoidCallback? onQrScan;
 
   @override
@@ -717,6 +726,12 @@ class _DeviceImportActions extends StatelessWidget {
               title: l10n.deviceSwitchWearableLogImport,
               onTap: onWearableLogImport,
             ),
+          if (_supportsZeppLifeDeviceImport)
+            _DeviceImportActionCard(
+              leading: const Icon(Icons.watch_outlined),
+              title: l10n.deviceSwitchZeppLifeImport,
+              onTap: onZeppLifeImport,
+            ),
         ],
       ),
     );
@@ -736,6 +751,8 @@ bool get _supportsMiAccountDeviceImport =>
 bool get _supportsWearableLogDeviceImport =>
     !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
+bool get _supportsZeppLifeDeviceImport => !kIsWeb;
+
 bool get _supportsQrScanner =>
     !kIsWeb &&
     switch (defaultTargetPlatform) {
@@ -749,17 +766,21 @@ class _DeviceImportButton extends StatelessWidget {
   const _DeviceImportButton({
     required this.onMiAccountLogin,
     required this.onWearableLogImport,
+    required this.onZeppLifeImport,
     this.onQrScan,
   });
 
   final VoidCallback onMiAccountLogin;
   final VoidCallback onWearableLogImport;
+  final VoidCallback onZeppLifeImport;
   final VoidCallback? onQrScan;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    if (!_supportsMiAccountDeviceImport && !_supportsWearableLogDeviceImport) {
+    if (!_supportsMiAccountDeviceImport &&
+        !_supportsWearableLogDeviceImport &&
+        !_supportsZeppLifeDeviceImport) {
       return const SizedBox.shrink();
     }
     return IconButton(
@@ -769,6 +790,7 @@ class _DeviceImportButton extends StatelessWidget {
         context,
         onMiAccountLogin: onMiAccountLogin,
         onWearableLogImport: onWearableLogImport,
+        onZeppLifeImport: onZeppLifeImport,
         onQrScan: onQrScan,
       ),
     );
@@ -779,6 +801,7 @@ Future<void> _showDeviceImportSheet(
   BuildContext context, {
   required VoidCallback onMiAccountLogin,
   required VoidCallback onWearableLogImport,
+  required VoidCallback onZeppLifeImport,
   VoidCallback? onQrScan,
 }) {
   final l10n = AppLocalizations.of(context);
@@ -788,6 +811,7 @@ Future<void> _showDeviceImportSheet(
     l10n: l10n,
     onMiAccountLogin: onMiAccountLogin,
     onWearableLogImport: onWearableLogImport,
+    onZeppLifeImport: onZeppLifeImport,
     onQrScan: onQrScan,
   );
 }
@@ -797,6 +821,7 @@ Future<void> _showDeviceImportSheetWithResult(
   required AppLocalizations l10n,
   required VoidCallback onMiAccountLogin,
   required VoidCallback onWearableLogImport,
+  required VoidCallback onZeppLifeImport,
   required VoidCallback? onQrScan,
 }) async {
   final result = await showModalBottomSheet<String>(
@@ -823,6 +848,10 @@ Future<void> _showDeviceImportSheetWithResult(
                 onWearableLogImport: () {
                   Navigator.of(sheetContext).pop();
                   onWearableLogImport();
+                },
+                onZeppLifeImport: () {
+                  Navigator.of(sheetContext).pop();
+                  onZeppLifeImport();
                 },
                 onQrScan: onQrScan == null
                     ? null
@@ -877,6 +906,7 @@ class _SavedDeviceList extends ConsumerWidget {
     required this.onComplete,
     required this.onMiAccountLogin,
     required this.onWearableLogImport,
+    required this.onZeppLifeImport,
     this.onQrScan,
   });
 
@@ -884,6 +914,7 @@ class _SavedDeviceList extends ConsumerWidget {
   final VoidCallback onComplete;
   final VoidCallback onMiAccountLogin;
   final VoidCallback onWearableLogImport;
+  final VoidCallback onZeppLifeImport;
   final VoidCallback? onQrScan;
 
   @override
@@ -909,6 +940,7 @@ class _SavedDeviceList extends ConsumerWidget {
               : _DeviceImportButton(
                   onMiAccountLogin: onMiAccountLogin,
                   onWearableLogImport: onWearableLogImport,
+                  onZeppLifeImport: onZeppLifeImport,
                   onQrScan: onQrScan,
                 ),
         ),
@@ -916,6 +948,7 @@ class _SavedDeviceList extends ConsumerWidget {
           _DeviceImportActions(
             onMiAccountLogin: onMiAccountLogin,
             onWearableLogImport: onWearableLogImport,
+            onZeppLifeImport: onZeppLifeImport,
             onQrScan: onQrScan,
           ),
           const Flexible(
@@ -1035,6 +1068,7 @@ class _SliverSavedDeviceList extends ConsumerWidget {
     required this.onComplete,
     required this.onMiAccountLogin,
     required this.onWearableLogImport,
+    required this.onZeppLifeImport,
     this.onQrScan,
   });
 
@@ -1042,6 +1076,7 @@ class _SliverSavedDeviceList extends ConsumerWidget {
   final VoidCallback onComplete;
   final VoidCallback onMiAccountLogin;
   final VoidCallback onWearableLogImport;
+  final VoidCallback onZeppLifeImport;
   final VoidCallback? onQrScan;
 
   @override
@@ -1067,6 +1102,7 @@ class _SliverSavedDeviceList extends ConsumerWidget {
               _DeviceImportActions(
                 onMiAccountLogin: onMiAccountLogin,
                 onWearableLogImport: onWearableLogImport,
+                onZeppLifeImport: onZeppLifeImport,
                 onQrScan: onQrScan,
               ),
               const SizedBox(

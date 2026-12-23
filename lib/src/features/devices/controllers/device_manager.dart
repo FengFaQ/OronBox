@@ -479,6 +479,7 @@ abstract class DeviceManager extends Notifier<DeviceManagerState> {
     String confirmationCode = '',
   });
   Future<int> importMiCloudDevices(List<MiCloudDevice> devices);
+  Future<int> importZeppLifeDevices(List<MiCloudDevice> devices);
   Set<String> get connectedAddresses;
 }
 
@@ -4656,6 +4657,40 @@ class LocalDeviceManager extends DeviceManager {
     );
     await _savePairedDevices();
     return importable.length;
+  }
+
+  @override
+  Future<int> importZeppLifeDevices(List<MiCloudDevice> devices) async {
+    var imported = 0;
+    for (final device in devices) {
+      final address = resolveMiCloudDeviceAddress(
+        device,
+        state.pairedDevices.map((item) => item.addr),
+      );
+      if (address == null) continue;
+      ZeppOsDeviceCatalogEntry? catalog;
+      for (final candidate in [device.name.trim(), device.model.trim()]) {
+        if (candidate.isEmpty) continue;
+        catalog = zeppOsDeviceForBluetoothName(candidate);
+        if (catalog != null) break;
+      }
+      final displayName = device.name.trim().isNotEmpty
+          ? device.name.trim()
+          : (catalog?.bluetoothNames.first ?? device.model.trim());
+      if (displayName.isEmpty) continue;
+      await importSharedDevice(
+        MiWearState(
+          name: displayName,
+          addr: address,
+          connectType: ConnectType.ble.name,
+          authkey: device.authKey.trim().toLowerCase(),
+          codename: 'zepp:${catalog?.id ?? 'cloud'}',
+          disconnected: true,
+        ),
+      );
+      imported += 1;
+    }
+    return imported;
   }
 }
 

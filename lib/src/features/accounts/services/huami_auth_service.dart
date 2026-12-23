@@ -4,6 +4,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oronbox/src/core/network/app_http_transport.dart';
 import 'package:oronbox/src/core/services/private_app_state.dart';
+import 'package:oronbox/src/features/accounts/models/mi_account_models.dart';
+import 'package:oronbox/src/features/accounts/services/zepp_account_login.dart';
+import 'package:oronbox/src/features/accounts/services/zepp_life_device_service.dart';
 
 class HuamiTokenInfo {
   const HuamiTokenInfo({
@@ -146,12 +149,25 @@ class HuamiAuthNotifier extends Notifier<HuamiAuthState> {
   }) async {
     state = state.copyWith(isBusy: true, clearLastError: true);
     try {
-      final access = await _requestAccessToken(
-        username: username,
-        password: password,
-      );
-      final token = await _requestAppToken(access);
-      await validateToken(token);
+      HuamiTokenInfo token;
+      try {
+        final result = await loginZeppAccount(
+          dio: _dio,
+          username: username,
+          password: password,
+        );
+        token = HuamiTokenInfo(
+          appToken: result.appToken,
+          userId: result.userId,
+          countryCode: countryCode,
+          raw: result.raw,
+        );
+      } on ZeppCredentialsRejected {
+        throw StateError('Huami account username or password is incorrect');
+      } on ZeppAccountLoginUnavailable {
+        token = await _legacyLogin(username: username, password: password);
+        await validateToken(token);
+      }
       await _saveToken(token, username: username);
       state = state.copyWith(
         token: token,
@@ -162,6 +178,22 @@ class HuamiAuthNotifier extends Notifier<HuamiAuthState> {
     } catch (e) {
       state = state.copyWith(isBusy: false, lastError: e.toString());
       rethrow;
+    }
+  }
+
+  Future<List<MiCloudDevice>> fetchBoundDevices() async {
+    final token = state.token;
+    if (token == null || !token.isValid) {
+      throw StateError('huami account is not signed in');
+    }
+    try {
+      return await ZeppLifeDeviceService(dio: _dio).fetchBoundDevices(
+        appToken: token.appToken,
+        userId: token.userId,
+      );
+    } on ZeppLifeSessionRejected {
+      await signOut();
+      throw StateError('huami account is not signed in');
     }
   }
 
@@ -207,6 +239,17 @@ class HuamiAuthNotifier extends Notifier<HuamiAuthState> {
     final store = PrivateAppState.instance;
     await store.update({_keyToken: null, _keyUsername: null});
     state = HuamiAuthState.empty;
+  }
+
+  Future<HuamiTokenInfo> _legacyLogin({
+    required String username,
+    required String password,
+  }) async {
+    final access = await _requestAccessToken(
+      username: username,
+      password: password,
+    );
+    return _requestAppToken(access);
   }
 
   Future<Map<String, Object?>> _requestAccessToken({

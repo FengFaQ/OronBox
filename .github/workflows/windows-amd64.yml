@@ -43,6 +43,43 @@ jobs:
           retry_cmd flutter pub get --enforce-lockfile
           python3 tool/check_naming.py
 
+      - name: Generate localizations
+        run: flutter gen-l10n
+
+      - name: Upload generated localizations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-l10n
+          path: lib/src/app/generated/*.dart
+          if-no-files-found: warn
+          retention-days: 3
+
+      - name: Format touched Dart sources
+        run: |
+          dart format \
+            lib/src/app/utils/error_localization.dart \
+            lib/src/command_bus/local_command_bus.dart \
+            lib/src/features/accounts/application/host_accounts.dart \
+            lib/src/features/accounts/services/huami_auth_service.dart \
+            lib/src/features/accounts/services/zepp_account_login.dart \
+            lib/src/features/accounts/services/zepp_life_device_service.dart \
+            lib/src/features/accounts/widgets/huami_account_login_dialog.dart \
+            lib/src/features/devices/controllers/device_manager.dart \
+            lib/src/features/devices/pages/switch/device_switch_page.dart \
+            lib/src/features/devices/widgets/zepp_life_import_dialog.dart \
+            lib/src/features/settings/pages/settings_page.dart
+          git diff --binary > format.patch
+
+      - name: Upload formatting patch
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: format-patch
+          path: format.patch
+          if-no-files-found: warn
+          retention-days: 3
+
       - name: Analyze
         run: flutter analyze --fatal-warnings --no-fatal-infos
 

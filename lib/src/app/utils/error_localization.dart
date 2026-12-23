@@ -183,6 +183,11 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
     return l10n.wasmCompatibilityRequired;
   }
   switch (code) {
+    case 'huami_credentials_rejected':
+      return l10n.errorAccountPasswordIncorrect;
+    case 'huami_account_required':
+    case 'huami_account_session_expired':
+      return l10n.settingsHuamiAccountRequired;
     case 'engineering_firmware':
       return l10n.engineeringFirmwareError;
     case 'engineering_response':

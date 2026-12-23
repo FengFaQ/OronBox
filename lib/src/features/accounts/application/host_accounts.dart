@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oronbox/src/commands/command_protocol.dart';
 import 'package:oronbox/src/core/errors/coded_error.dart';
+import 'package:oronbox/src/features/accounts/models/mi_account_models.dart';
 import 'package:oronbox/src/features/accounts/services/bandbbs_browser_authorization.dart';
 import 'package:oronbox/src/features/accounts/services/bandbbs_oauth_callback.dart';
 import 'package:flutter/foundation.dart';
@@ -178,6 +179,18 @@ class HostAccountsNotifier extends Notifier<HostAccountsState> {
       },
     ),
   );
+
+  Future<List<MiCloudDevice>> fetchZeppLifeDevices() async {
+    final value = await _execute(
+      const OronBoxCommand(method: 'account.zeppLife.devices'),
+    );
+    final rows = value is Map ? value['devices'] : null;
+    if (rows is! List) return const [];
+    return [
+      for (final row in rows.whereType<Map>())
+        MiCloudDevice.fromJson(row.cast<String, dynamic>()),
+    ];
+  }
 
   Future<HostAccount> loginXiaomi({
     required String username,

@@ -1051,6 +1051,7 @@ class LocalCommandBus
       () => _completeXiaomiLogin(command.params),
       () => _accountList(),
     ),
+    'account.zeppLife.devices' => _fetchZeppLifeDevices(),
     'account.bandbbs.callback' => _withStateEvent(
       'account.state',
       () => _bandBbsCallback(command.params),
@@ -3340,6 +3341,44 @@ class LocalCommandBus
     };
   }
 
+  Future<Object?> _fetchZeppLifeDevices() async {
+    final auth = container.read(huamiAuthProvider);
+    if (!auth.isSignedIn) {
+      throw const CommandFailure(
+        'huami_account_required',
+        'huami account is not signed in',
+      );
+    }
+    try {
+      final devices = await container
+          .read(huamiAuthProvider.notifier)
+          .fetchBoundDevices();
+      return {
+        'devices': [
+          for (final device in devices)
+            {
+              'name': device.name,
+              'model': device.model,
+              'mac': device.mac,
+              'authKey': device.authKey,
+              'firmwareVersion': device.firmwareVersion,
+              'serialNumber': device.serialNumber,
+            },
+        ],
+      };
+    } on StateError catch (error) {
+      if ((error.message).toLowerCase().contains(
+        'huami account is not signed in',
+      )) {
+        throw const CommandFailure(
+          'huami_account_required',
+          'huami account is not signed in',
+        );
+      }
+      rethrow;
+    }
+  }
+
   Map<String, Object?> _accountCredentials(String? provider) {
     final normalized = provider == 'huami' ? 'amazfit' : provider;
     if (normalized != 'xiaomi' && normalized != 'amazfit') {
@@ -3407,9 +3446,21 @@ class LocalCommandBus
             'Amazfit username and password are required',
           );
         }
-        await container
-            .read(huamiAuthProvider.notifier)
-            .login(username: username, password: password);
+        try {
+          await container
+              .read(huamiAuthProvider.notifier)
+              .login(username: username, password: password);
+        } on StateError catch (error) {
+          if ((error.message).toLowerCase().contains(
+            'username or password is incorrect',
+          )) {
+            throw const CommandFailure(
+              'huami_credentials_rejected',
+              'Huami account username or password is incorrect',
+            );
+          }
+          rethrow;
+        }
         return _accountStatus('amazfit');
       case 'xiaomi':
         final regionTag = params['region']?.toString();
